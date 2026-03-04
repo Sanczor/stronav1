@@ -1,0 +1,14 @@
+{
+  "name": "br-party-finder",
+  "version": "1.0.0",
+  "description": "Broken Ranks Party Finder - real-time team search with WebSocket",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.17.0",
+    "uuid": "^10.0.0"
+  }
+}
