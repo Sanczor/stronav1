@@ -1,14 +1,10 @@
 {
   "name": "br-party-finder",
-  "version": "1.0.0",
-  "description": "Broken Ranks Party Finder - real-time team search with WebSocket",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
-  },
+  "version": "2.0.0",
+  "description": "Broken Ranks Party Finder — Vercel + Pusher + Upstash Redis",
+  "private": true,
   "dependencies": {
-    "ws": "^8.17.0",
-    "uuid": "^10.0.0"
+    "pusher": "^5.2.0",
+    "@upstash/redis": "^1.34.0"
   }
 }

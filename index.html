@@ -7,16 +7,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+
+<!-- Pusher JS SDK -->
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+
 <style>
-/* ═══════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    DESIGN TOKENS
-═══════════════════════════════════════════════════════ */
+══════════════════════════════════════════════ */
 :root {
   --bg-abyss:      #04040a;
   --bg-deep:       #070610;
   --bg-card:       #0c0b18;
   --bg-card2:      #100f1e;
-  --bg-input:      #09081४;
+  --bg-input:      #09081a;
   --border-dim:    #1e1c36;
   --border-mid:    #2e2a50;
   --border-glow:   #5a3d9e;
@@ -34,12 +38,10 @@
   --text-bright:   #ede8ff;
   --text-mid:      #b0a8d0;
   --text-dim:      #60587a;
-  --text-gold:     #c89040;
   --online-green:  #2ea86a;
   --notif-red:     #e03040;
-  --shadow-deep:   0 25px 80px rgba(0,0,0,0.8);
-  --radius:        6px;
-  --transition:    0.22s ease;
+  --radius: 6px;
+  --transition: 0.22s ease;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,639 +55,410 @@ body {
   line-height: 1.6;
   min-height: 100vh;
   overflow-x: hidden;
-  cursor: default;
 }
 
-/* Atmospheric background */
 body::before {
-  content: '';
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
     radial-gradient(ellipse 90% 55% at 15% 5%,  rgba(70,40,160,0.13) 0%, transparent 55%),
-    radial-gradient(ellipse 70% 45% at 85% 90%, rgba(139,26,46,0.10) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 70% at 50% 50%, rgba(4,4,10,0.7) 0%, transparent 100%);
+    radial-gradient(ellipse 70% 45% at 85% 90%, rgba(139,26,46,0.10) 0%, transparent 55%);
 }
-
-/* Grain texture */
 body::after {
-  content: '';
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.35;
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.3;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
-/* ═══════════════════════════════════════════════════════
-   LAYOUT
-═══════════════════════════════════════════════════════ */
-.wrap {
-  position: relative; z-index: 1;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 20px 100px;
-}
+.wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 20px 100px; }
 
-/* ═══════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    HEADER
-═══════════════════════════════════════════════════════ */
-header {
-  text-align: center;
-  padding: 56px 20px 36px;
-  position: relative;
-}
+══════════════════════════════════════════════ */
+header { text-align: center; padding: 54px 20px 34px; }
 
 .hdr-eyebrow {
-  font-family: 'Cinzel', serif;
-  font-size: 0.65rem;
-  letter-spacing: 0.5em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  display: block;
-  margin-bottom: 14px;
+  font-family: 'Cinzel', serif; font-size: 0.63rem;
+  letter-spacing: 0.5em; text-transform: uppercase;
+  color: var(--text-dim); display: block; margin-bottom: 14px;
 }
-
 h1 {
-  font-family: 'Cinzel', serif;
-  font-weight: 900;
+  font-family: 'Cinzel', serif; font-weight: 900;
   font-size: clamp(1.9rem, 5.5vw, 3.4rem);
-  line-height: 1.08;
-  color: var(--text-bright);
+  line-height: 1.08; color: var(--text-bright);
   text-shadow: 0 0 50px rgba(112,64,200,0.45), 0 0 100px rgba(90,61,158,0.18);
-  letter-spacing: 0.015em;
 }
+h1 em { font-style: normal; color: var(--gold); text-shadow: 0 0 35px rgba(200,144,64,0.55); }
 
-h1 em {
-  font-style: normal;
-  color: var(--gold);
-  text-shadow: 0 0 35px rgba(200,144,64,0.55);
-}
-
-.hdr-sep {
-  display: flex; align-items: center; gap: 14px;
-  max-width: 420px; margin: 20px auto 0;
-}
+.hdr-sep { display: flex; align-items: center; gap: 14px; max-width: 420px; margin: 20px auto 0; }
 .hdr-sep::before, .hdr-sep::after {
   content: ''; flex: 1; height: 1px;
   background: linear-gradient(to right, transparent, var(--border-glow), transparent);
 }
-.hdr-gem {
-  width: 7px; height: 7px;
-  background: var(--gold); transform: rotate(45deg);
-  box-shadow: 0 0 10px var(--gold);
-}
+.hdr-gem { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 10px var(--gold); }
+.hdr-sub { font-style: italic; color: var(--text-dim); font-size: 0.98rem; margin-top: 12px; letter-spacing: 0.03em; }
 
-.hdr-sub {
-  font-style: italic; color: var(--text-dim); font-size: 0.98rem;
-  margin-top: 12px; letter-spacing: 0.03em;
-}
-
-/* Status bar */
-.status-bar {
-  display: flex; align-items: center; justify-content: center; gap: 20px;
-  margin-top: 18px; flex-wrap: wrap;
-}
+.status-bar { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
 .status-pill {
   display: inline-flex; align-items: center; gap: 7px;
-  font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.15em;
-  text-transform: uppercase; color: var(--text-dim);
-  background: rgba(255,255,255,0.03); border: 1px solid var(--border-dim);
-  border-radius: 20px; padding: 5px 14px;
+  font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-dim); background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border-dim); border-radius: 20px; padding: 5px 14px;
 }
-.status-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--text-dim);
-}
-.status-dot.online { background: var(--online-green); box-shadow: 0 0 8px var(--online-green); }
-.status-dot.ws-ok  { background: var(--teal-bright); box-shadow: 0 0 8px var(--teal-bright); }
-.status-dot.ws-err { background: var(--crimson-bright); box-shadow: 0 0 8px var(--crimson-bright); animation: blink 1s infinite; }
-
+.sdot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); }
+.sdot.ok    { background: var(--teal-bright); box-shadow: 0 0 8px var(--teal-bright); }
+.sdot.err   { background: var(--crimson-bright); box-shadow: 0 0 8px var(--crimson-bright); animation: blink 1s infinite; }
+.sdot.alive { background: var(--online-green); box-shadow: 0 0 8px var(--online-green); }
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-/* ═══════════════════════════════════════════════════════
-   NICK SETUP OVERLAY
-═══════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════
+   NICK OVERLAY
+══════════════════════════════════════════════ */
 .overlay {
   position: fixed; inset: 0; z-index: 200;
-  background: rgba(4,4,10,0.96);
-  display: flex; align-items: center; justify-content: center;
-  padding: 20px;
+  background: rgba(4,4,10,0.97);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
 }
 .overlay-box {
   background: var(--bg-card);
-  border: 1px solid var(--border-glow);
-  border-radius: var(--radius);
-  padding: 48px 40px;
-  max-width: 440px; width: 100%;
-  text-align: center;
-  box-shadow: var(--shadow-deep), 0 0 60px rgba(90,61,158,0.2);
+  border: 1px solid var(--border-glow); border-radius: var(--radius);
+  padding: 48px 40px; max-width: 440px; width: 100%; text-align: center;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.8), 0 0 60px rgba(90,61,158,0.2);
   animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
 }
-@keyframes popIn { from { opacity:0; transform:scale(0.85) translateY(20px); } }
-.overlay-rune {
-  font-size: 2.2rem; margin-bottom: 16px; display: block;
-  animation: float 3s ease-in-out infinite;
-}
+@keyframes popIn { from{opacity:0;transform:scale(0.85)translateY(20px)} }
+.overlay-rune { font-size: 2.2rem; margin-bottom: 16px; display: block; animation: float 3s ease-in-out infinite; }
 @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-.overlay-box h2 {
-  font-family: 'Cinzel', serif; font-size: 1.3rem; font-weight: 700;
-  color: var(--text-bright); margin-bottom: 6px;
-}
-.overlay-box p { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 24px; }
+.overlay-box h2 { font-family: 'Cinzel', serif; font-size: 1.3rem; font-weight: 700; color: var(--text-bright); margin-bottom: 6px; }
+.overlay-box p  { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 24px; }
 
-/* ═══════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    TABS
-═══════════════════════════════════════════════════════ */
-.tabs {
-  display: flex; gap: 0;
-  border-bottom: 1px solid var(--border-dim);
-  margin-top: 40px; position: relative;
-}
+══════════════════════════════════════════════ */
+.tabs { display: flex; border-bottom: 1px solid var(--border-dim); margin-top: 38px; overflow-x: auto; }
 .tab-btn {
-  font-family: 'Cinzel', serif; font-size: 0.72rem;
-  font-weight: 600; letter-spacing: 0.14em;
-  text-transform: uppercase; color: var(--text-dim);
+  font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim);
   background: none; border: none; border-bottom: 2px solid transparent;
-  padding: 14px 26px; cursor: pointer; transition: all var(--transition);
-  margin-bottom: -1px; position: relative;
+  padding: 14px 24px; cursor: pointer; transition: all var(--transition);
+  margin-bottom: -1px; white-space: nowrap; position: relative; flex-shrink: 0;
 }
 .tab-btn:hover { color: var(--text-mid); }
-.tab-btn.active {
-  color: var(--gold-bright);
-  border-bottom-color: var(--gold);
-  background: linear-gradient(to bottom, rgba(200,144,64,0.06), transparent);
-}
+.tab-btn.active { color: var(--gold-bright); border-bottom-color: var(--gold); background: linear-gradient(to bottom, rgba(200,144,64,0.06), transparent); }
 .tab-badge {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 20px; height: 20px; padding: 0 5px;
   background: var(--crimson); border-radius: 10px;
-  font-size: 0.62rem; color: #fff;
-  margin-left: 8px; font-family: 'Crimson Pro', serif;
-  transition: background var(--transition);
+  font-size: 0.62rem; color: #fff; margin-left: 8px;
+  font-family: 'Crimson Pro', serif; transition: background var(--transition);
 }
-.tab-badge.pulse { animation: pulseBadge 0.6s ease; }
+.tab-badge.pulse { animation: pulseBadge 0.55s ease; }
 @keyframes pulseBadge { 0%{transform:scale(1)} 40%{transform:scale(1.5)} 100%{transform:scale(1)} }
-.notif-badge {
-  position: absolute; top: 8px; right: 8px;
-  width: 9px; height: 9px; border-radius: 50%;
+.notif-dot {
+  position: absolute; top: 8px; right: 6px;
+  width: 8px; height: 8px; border-radius: 50%;
   background: var(--notif-red); border: 2px solid var(--bg-abyss);
-  box-shadow: 0 0 8px var(--notif-red);
-  display: none;
+  box-shadow: 0 0 8px var(--notif-red); display: none;
 }
-.notif-badge.show { display: block; animation: blink 1s infinite; }
+.notif-dot.show { display: block; animation: blink 1s infinite; }
 
-/* ═══════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    PANELS
-═══════════════════════════════════════════════════════ */
+══════════════════════════════════════════════ */
 .panel { display: none; padding-top: 32px; }
-.panel.active { display: block; animation: fadeInUp 0.3s ease; }
-@keyframes fadeInUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.panel.active { display: block; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
 
-/* ═══════════════════════════════════════════════════════
-   FORM CARD
-═══════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════
+   FORM
+══════════════════════════════════════════════ */
 .form-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-dim);
-  border-top: 1px solid var(--border-glow);
+  border: 1px solid var(--border-dim); border-top: 1px solid var(--border-glow);
   border-radius: 4px 4px var(--radius) var(--radius);
-  padding: 40px 44px;
-  position: relative;
-  box-shadow: var(--shadow-deep), inset 0 1px 0 rgba(255,255,255,0.025);
+  padding: 40px 44px; position: relative;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.025);
 }
 .form-card::before {
-  content: ''; position: absolute; top:0; left:50%; transform:translateX(-50%);
-  width:55%; height:1px;
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 55%; height: 1px;
   background: linear-gradient(to right, transparent, var(--purple-bright), transparent);
 }
+.fsec { font-family: 'Cinzel', serif; font-size: 0.67rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 26px; display: flex; align-items: center; gap: 12px; }
+.fsec::after { content: ''; flex: 1; height: 1px; background: var(--border-dim); }
 
-.fsec-title {
-  font-family: 'Cinzel', serif; font-size: 0.67rem;
-  letter-spacing: 0.28em; text-transform: uppercase; color: var(--text-dim);
-  margin-bottom: 26px; display: flex; align-items: center; gap: 12px;
-}
-.fsec-title::after { content:''; flex:1; height:1px; background:var(--border-dim); }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media(max-width:640px) { .fgrid { grid-template-columns: 1fr; } .form-card { padding: 24px 18px; } }
 
-.form-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
-}
-@media(max-width:640px) {
-  .form-grid { grid-template-columns:1fr; }
-  .form-card { padding: 26px 18px; }
-}
-
-.field { display:flex; flex-direction:column; gap:8px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
 .field.full { grid-column: 1/-1; }
 
 label {
-  font-family: 'Cinzel', serif; font-size: 0.66rem;
+  font-family: 'Cinzel', serif; font-size: 0.65rem;
   letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim);
-  display:flex; align-items:center; gap:7px;
+  display: flex; align-items: center; gap: 7px;
 }
 .lico { font-size: 0.82rem; opacity: 0.7; }
 
 input, select, textarea {
-  background: #09081a; border: 1px solid var(--border-dim);
-  border-radius: 4px; color: var(--text-bright);
-  font-family: 'Crimson Pro', serif; font-size: 1rem;
-  padding: 11px 15px; outline: none; -webkit-appearance:none; appearance:none;
+  background: var(--bg-input); border: 1px solid var(--border-dim); border-radius: 4px;
+  color: var(--text-bright); font-family: 'Crimson Pro', serif; font-size: 1rem;
+  padding: 11px 15px; outline: none; -webkit-appearance: none; appearance: none;
   transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
-input::placeholder, textarea::placeholder { color: var(--text-dim); font-style:italic; }
+input::placeholder, textarea::placeholder { color: var(--text-dim); font-style: italic; }
 input:focus, select:focus, textarea:focus {
-  border-color: var(--border-glow);
-  background: #0e0d20;
-  box-shadow: 0 0 0 3px rgba(90,61,158,0.22), 0 0 20px rgba(90,61,158,0.10);
+  border-color: var(--border-glow); background: #0e0d20;
+  box-shadow: 0 0 0 3px rgba(90,61,158,0.22);
 }
+input[readonly] { cursor: default; opacity: 0.7; }
 
 select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23604878' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat; background-position:right 13px center; background-color:#09081a;
-  padding-right:38px; cursor:pointer;
+  background-repeat: no-repeat; background-position: right 13px center; background-color: var(--bg-input);
+  padding-right: 38px; cursor: pointer;
 }
-select option { background:#0c0b18; color:var(--text-bright); }
+select option { background: #0c0b18; color: var(--text-bright); }
 
-.input-unit-wrap { position:relative; display:flex; }
-.input-unit-wrap input { flex:1; border-radius:4px 0 0 4px; border-right:none; }
-.input-unit {
-  background:#131228; border:1px solid var(--border-dim); border-left:none;
-  border-radius:0 4px 4px 0; padding:11px 13px;
-  color:var(--text-dim); font-family:'Cinzel',serif; font-size:0.66rem;
-  letter-spacing:0.12em; display:flex; align-items:center; white-space:nowrap;
+.iu-wrap { display: flex; }
+.iu-wrap input { flex: 1; border-radius: 4px 0 0 4px; border-right: none; }
+.iu-unit {
+  background: #131228; border: 1px solid var(--border-dim); border-left: none;
+  border-radius: 0 4px 4px 0; padding: 11px 13px;
+  color: var(--text-dim); font-family: 'Cinzel', serif; font-size: 0.65rem;
+  letter-spacing: 0.12em; display: flex; align-items: center;
 }
 
-.power-bar-wrap { display:flex; align-items:center; gap:10px; margin-top:4px; }
-.power-bar { flex:1; height:3px; background:var(--border-dim); border-radius:2px; overflow:hidden; }
-.power-bar-fill {
-  height:100%; width:0%;
-  background:linear-gradient(to right, var(--purple), var(--gold));
-  transition:width 0.5s ease; border-radius:2px;
-}
-.power-label { font-family:'Cinzel',serif; font-size:0.58rem; letter-spacing:0.1em; color:var(--text-dim); min-width:42px; text-align:right; }
+.pbar-wrap { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.pbar { flex: 1; height: 3px; background: var(--border-dim); border-radius: 2px; overflow: hidden; }
+.pbar-fill { height: 100%; width: 0%; background: linear-gradient(to right, var(--purple), var(--gold)); transition: width 0.5s ease; border-radius: 2px; }
+.pbar-lbl { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.1em; color: var(--text-dim); min-width: 42px; text-align: right; }
 
-textarea { resize:vertical; min-height:76px; }
+textarea { resize: vertical; min-height: 76px; }
 
-/* Class picker */
-.class-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.class-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .class-btn {
-  background:#09081a; border:1px solid var(--border-dim); border-radius:4px;
-  color:var(--text-dim); font-family:'Crimson Pro',serif; font-size:0.9rem;
-  padding:7px 14px; cursor:pointer; transition:all var(--transition);
-  display:flex; align-items:center; gap:6px;
+  background: var(--bg-input); border: 1px solid var(--border-dim); border-radius: 4px;
+  color: var(--text-dim); font-family: 'Crimson Pro', serif; font-size: 0.9rem;
+  padding: 7px 14px; cursor: pointer; transition: all var(--transition);
+  display: flex; align-items: center; gap: 6px;
 }
-.class-btn:hover { border-color:var(--border-mid); color:var(--text-mid); }
-.class-btn.selected {
-  background:rgba(112,64,200,0.2); border-color:var(--purple);
-  color:var(--purple-bright); box-shadow:0 0 14px rgba(112,64,200,0.2);
-}
+.class-btn:hover { border-color: var(--border-mid); color: var(--text-mid); }
+.class-btn.sel { background: rgba(112,64,200,0.2); border-color: var(--purple); color: var(--purple-bright); box-shadow: 0 0 14px rgba(112,64,200,0.2); }
 
-/* Submit */
 .btn-submit {
-  font-family:'Cinzel',serif; font-weight:700; font-size:0.8rem;
-  letter-spacing:0.22em; text-transform:uppercase; color:var(--bg-abyss);
-  background:linear-gradient(135deg,var(--gold) 0%,var(--gold-bright) 50%,var(--gold) 100%);
-  border:none; border-radius:4px; padding:15px 40px;
-  cursor:pointer; width:100%; margin-top:28px; position:relative; overflow:hidden;
-  box-shadow:0 0 24px rgba(200,144,64,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
-  transition:all 0.3s;
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: 0.8rem;
+  letter-spacing: 0.22em; text-transform: uppercase; color: var(--bg-abyss);
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 50%, var(--gold) 100%);
+  border: none; border-radius: 4px; padding: 15px 40px;
+  cursor: pointer; width: 100%; margin-top: 28px; position: relative; overflow: hidden;
+  box-shadow: 0 0 24px rgba(200,144,64,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+  transition: all 0.3s;
 }
 .btn-submit::before {
-  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent);
-  transition:left 0.5s;
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent); transition: left 0.5s;
 }
-.btn-submit:hover { box-shadow:0 0 40px rgba(200,144,64,0.5); transform:translateY(-1px); }
-.btn-submit:hover::before { left:100%; }
-.btn-submit:active { transform:translateY(0); }
-.btn-submit:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+.btn-submit:hover { box-shadow: 0 0 40px rgba(200,144,64,0.5); transform: translateY(-1px); }
+.btn-submit:hover::before { left: 100%; }
+.btn-submit:active { transform: translateY(0); }
+.btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-/* ═══════════════════════════════════════════════════════
-   FILTERS / SEARCH
-═══════════════════════════════════════════════════════ */
-.filters {
-  display:flex; flex-wrap:wrap; gap:12px; margin-bottom:28px; align-items:center;
-}
-.flt-grp { display:flex; align-items:center; gap:8px; }
-.flt-lbl {
-  font-family:'Cinzel',serif; font-size:0.63rem; letter-spacing:0.14em;
-  text-transform:uppercase; color:var(--text-dim); white-space:nowrap;
-}
+/* ══════════════════════════════════════════════
+   FILTERS
+══════════════════════════════════════════════ */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; align-items: center; }
+.flt-grp { display: flex; align-items: center; gap: 8px; }
+.flt-lbl { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; }
 .flt-sel, .flt-inp {
-  background:var(--bg-card); border:1px solid var(--border-dim); border-radius:4px;
-  color:var(--text-mid); font-family:'Crimson Pro',serif; font-size:0.93rem;
-  padding:8px 34px 8px 12px; outline:none; -webkit-appearance:none; appearance:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23604878' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat; background-position:right 10px center;
-  cursor:pointer; transition:border-color var(--transition);
+  background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: 4px;
+  color: var(--text-mid); font-family: 'Crimson Pro', serif; font-size: 0.93rem;
+  padding: 8px 34px 8px 12px; outline: none; -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23604878' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  cursor: pointer; transition: border-color var(--transition);
 }
-.flt-sel:focus, .flt-inp:focus { border-color:var(--border-glow); box-shadow:none; }
-.flt-inp {
-  background-image:none; padding-right:12px;
-  cursor:text; width:180px;
-}
-.flt-inp::placeholder { color:var(--text-dim); font-style:italic; }
-.res-count {
-  margin-left:auto; font-family:'Cinzel',serif; font-size:0.63rem;
-  letter-spacing:0.14em; color:var(--text-dim);
-}
-@media(max-width:520px) {
-  .filters { flex-direction:column; align-items:stretch; }
-  .flt-inp { width:100%; }
-  .res-count { margin-left:0; }
-}
+.flt-sel:focus, .flt-inp:focus { border-color: var(--border-glow); box-shadow: none; }
+.flt-inp { background-image: none; padding-right: 12px; cursor: text; width: 180px; }
+.flt-inp::placeholder { color: var(--text-dim); font-style: italic; }
+.res-count { margin-left: auto; font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.14em; color: var(--text-dim); }
+@media(max-width:520px) { .filters { flex-direction:column; align-items:stretch; } .flt-inp { width:100%; } .res-count { margin-left:0; } }
 
-/* ═══════════════════════════════════════════════════════
-   AD CARDS GRID
-═══════════════════════════════════════════════════════ */
-.ads-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fill, minmax(310px, 1fr));
-  gap:16px;
-}
+/* ══════════════════════════════════════════════
+   AD CARDS
+══════════════════════════════════════════════ */
+.ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
 
 .ad-card {
-  background:var(--bg-card); border:1px solid var(--border-dim);
-  border-radius:var(--radius); padding:20px 22px;
-  position:relative; overflow:hidden;
-  transition:border-color var(--transition), box-shadow var(--transition), transform var(--transition);
-  animation:cardIn 0.38s ease forwards;
-  opacity:0; transform:translateY(14px);
+  background: var(--bg-card); border: 1px solid var(--border-dim);
+  border-radius: var(--radius); padding: 20px 22px; position: relative; overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  animation: cardIn 0.38s ease forwards; opacity: 0; transform: translateY(14px);
 }
 @keyframes cardIn { to{opacity:1;transform:translateY(0)} }
-
 .ad-card::before {
-  content:''; position:absolute; top:0; left:0; right:0; height:2px;
-  background:linear-gradient(to right, var(--crimson), var(--purple), var(--crimson));
-  opacity:0; transition:opacity var(--transition);
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, var(--crimson), var(--purple), var(--crimson));
+  opacity: 0; transition: opacity var(--transition);
 }
-.ad-card:hover {
-  border-color:var(--border-mid);
-  box-shadow:0 8px 35px rgba(0,0,0,0.55), 0 0 22px rgba(90,61,158,0.12);
-  transform:translateY(-2px);
-}
-.ad-card:hover::before { opacity:1; }
-
-/* own card highlight */
-.ad-card.own-card { border-color: var(--gold-dim); }
-.ad-card.own-card::after {
-  content:'Twoje'; position:absolute; top:10px; right:10px;
-  font-family:'Cinzel',serif; font-size:0.55rem; letter-spacing:0.15em;
-  text-transform:uppercase; color:var(--gold); background:rgba(200,144,64,0.12);
-  border:1px solid rgba(200,144,64,0.25); border-radius:3px; padding:2px 7px;
+.ad-card:hover { border-color: var(--border-mid); box-shadow: 0 8px 35px rgba(0,0,0,0.55), 0 0 22px rgba(90,61,158,0.1); transform: translateY(-2px); }
+.ad-card:hover::before { opacity: 1; }
+.ad-card.mine { border-color: var(--gold-dim); }
+.ad-card.mine::after {
+  content: 'Twoje'; position: absolute; top: 10px; right: 10px;
+  font-family: 'Cinzel', serif; font-size: 0.54rem; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--gold); background: rgba(200,144,64,0.12);
+  border: 1px solid rgba(200,144,64,0.25); border-radius: 3px; padding: 2px 7px;
 }
 
-.ad-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:13px; gap:10px; }
-.ad-nick { font-family:'Cinzel',serif; font-size:1.05rem; font-weight:700; color:var(--text-bright); letter-spacing:0.03em; }
-.ad-server-tag {
-  font-family:'Cinzel',serif; font-size:0.58rem; letter-spacing:0.14em;
-  text-transform:uppercase; color:var(--gold);
-  background:rgba(200,144,64,0.1); border:1px solid rgba(200,144,64,0.22);
-  border-radius:3px; padding:3px 8px; white-space:nowrap; flex-shrink:0;
-}
-
-.ad-boss-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-.ad-boss-icon {
-  width:28px; height:28px; border-radius:4px;
-  background:linear-gradient(135deg, var(--crimson), rgba(139,26,46,0.4));
-  display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0;
-  box-shadow:0 2px 10px rgba(139,26,46,0.4);
-}
-.ad-boss-name {
-  font-family:'Cinzel',serif; font-size:0.85rem; font-weight:600;
-  color:var(--crimson-bright); letter-spacing:0.04em;
-}
-
-.ad-meta { display:flex; gap:14px; margin-bottom:9px; flex-wrap:wrap; }
-.ad-meta-item { display:flex; align-items:center; gap:5px; font-size:0.9rem; color:var(--text-dim); }
-.ad-meta-item strong { color:var(--text-mid); font-weight:400; }
-
-.ad-class-badge {
-  display:inline-flex; align-items:center; gap:4px; font-size:0.78rem;
-  color:var(--purple-bright); background:rgba(112,64,200,0.12);
-  border:1px solid rgba(112,64,200,0.28); border-radius:3px; padding:2px 8px; margin-bottom:9px;
-}
-
-.diff-badge {
-  display:inline-block; font-family:'Cinzel',serif; font-size:0.58rem;
-  letter-spacing:0.1em; text-transform:uppercase; border-radius:3px; padding:2px 7px;
-}
-.diff-discovery { background:rgba(46,168,106,0.15); border:1px solid rgba(46,168,106,0.35); color:#4cba80; }
-.diff-adventure { background:rgba(200,144,64,0.14); border:1px solid rgba(200,144,64,0.32); color:var(--gold-bright); }
-.diff-challenge  { background:rgba(139,26,46,0.18); border:1px solid rgba(139,26,46,0.42); color:var(--crimson-bright); }
-
-.ad-note {
-  font-style:italic; font-size:0.92rem; color:var(--text-dim);
-  border-top:1px solid var(--border-dim); padding-top:10px; margin-top:8px; line-height:1.4;
-}
-
-.ad-footer {
-  display:flex; align-items:center; justify-content:space-between;
-  margin-top:14px; padding-top:12px; border-top:1px solid var(--border-dim); gap:8px; flex-wrap:wrap;
-}
-.ad-time { font-family:'Cinzel',serif; font-size:0.58rem; letter-spacing:0.1em; color:var(--text-dim); }
+.ad-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 13px; gap: 10px; }
+.ad-nick { font-family: 'Cinzel', serif; font-size: 1.05rem; font-weight: 700; color: var(--text-bright); letter-spacing: 0.03em; }
+.ad-srv { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); background: rgba(200,144,64,0.1); border: 1px solid rgba(200,144,64,0.22); border-radius: 3px; padding: 3px 8px; white-space: nowrap; flex-shrink: 0; }
+.ad-boss-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.boss-ico { width: 28px; height: 28px; border-radius: 4px; background: linear-gradient(135deg, var(--crimson), rgba(139,26,46,0.4)); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; box-shadow: 0 2px 10px rgba(139,26,46,0.4); }
+.ad-boss-name { font-family: 'Cinzel', serif; font-size: 0.85rem; font-weight: 600; color: var(--crimson-bright); letter-spacing: 0.04em; }
+.ad-meta { display: flex; gap: 14px; margin-bottom: 9px; flex-wrap: wrap; }
+.meta-item { display: flex; align-items: center; gap: 5px; font-size: 0.9rem; color: var(--text-dim); }
+.meta-item strong { color: var(--text-mid); font-weight: 400; }
+.cls-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; color: var(--purple-bright); background: rgba(112,64,200,0.12); border: 1px solid rgba(112,64,200,0.28); border-radius: 3px; padding: 2px 8px; margin-bottom: 9px; }
+.diff-badge { display: inline-block; font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 3px; padding: 2px 7px; }
+.d-p { background: rgba(46,168,106,0.15); border: 1px solid rgba(46,168,106,0.35); color: #4cba80; }
+.d-a { background: rgba(200,144,64,0.14); border: 1px solid rgba(200,144,64,0.32); color: var(--gold-bright); }
+.d-w { background: rgba(139,26,46,0.18); border: 1px solid rgba(139,26,46,0.42); color: var(--crimson-bright); }
+.ad-note { font-style: italic; font-size: 0.92rem; color: var(--text-dim); border-top: 1px solid var(--border-dim); padding-top: 10px; margin-top: 8px; line-height: 1.4; }
+.ad-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-dim); gap: 8px; flex-wrap: wrap; }
+.ad-time { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.1em; color: var(--text-dim); }
 
 .btn-join {
-  font-family:'Cinzel',serif; font-size:0.65rem; font-weight:700;
-  letter-spacing:0.14em; text-transform:uppercase;
-  color:var(--teal-bright);
-  background:rgba(26,138,122,0.12); border:1px solid rgba(40,196,168,0.3);
-  border-radius:4px; padding:7px 16px; cursor:pointer;
-  transition:all var(--transition);
+  font-family: 'Cinzel', serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--teal-bright); background: rgba(26,138,122,0.12); border: 1px solid rgba(40,196,168,0.3);
+  border-radius: 4px; padding: 7px 16px; cursor: pointer; transition: all var(--transition);
 }
-.btn-join:hover { background:rgba(26,138,122,0.25); box-shadow:0 0 14px rgba(40,196,168,0.2); }
+.btn-join:hover { background: rgba(26,138,122,0.25); box-shadow: 0 0 14px rgba(40,196,168,0.2); }
+.btn-del {
+  background: none; border: 1px solid rgba(139,26,46,0.28); border-radius: 3px;
+  color: rgba(192,39,63,0.45); font-family: 'Cinzel', serif; font-size: 0.57rem; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 5px 11px; cursor: pointer; transition: all var(--transition);
+}
+.btn-del:hover { background: rgba(139,26,46,0.15); border-color: var(--crimson); color: var(--crimson-bright); }
 
-.btn-delete-ad {
-  background:none; border:1px solid rgba(139,26,46,0.28);
-  border-radius:3px; color:rgba(192,39,63,0.45);
-  font-family:'Cinzel',serif; font-size:0.58rem; letter-spacing:0.1em;
-  text-transform:uppercase; padding:5px 11px; cursor:pointer; transition:all var(--transition);
-}
-.btn-delete-ad:hover {
-  background:rgba(139,26,46,0.15); border-color:var(--crimson);
-  color:var(--crimson-bright);
-}
-
-/* ═══════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    EMPTY STATE
-═══════════════════════════════════════════════════════ */
-.empty-state { text-align:center; padding:80px 20px; }
-.empty-rune { font-size:3rem; margin-bottom:20px; opacity:0.25; display:block; }
-.empty-state h3 { font-family:'Cinzel',serif; font-size:1rem; letter-spacing:0.1em; color:var(--text-dim); margin-bottom:8px; }
-.empty-state p { font-size:0.95rem; font-style:italic; color:var(--text-dim); }
+══════════════════════════════════════════════ */
+.empty { text-align: center; padding: 80px 20px; }
+.empty-rune { font-size: 3rem; margin-bottom: 20px; opacity: 0.22; display: block; }
+.empty h3 { font-family: 'Cinzel', serif; font-size: 1rem; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 8px; }
+.empty p { font-size: 0.95rem; font-style: italic; color: var(--text-dim); }
 
-/* ═══════════════════════════════════════════════════════
-   NOTIFICATIONS PANEL
-═══════════════════════════════════════════════════════ */
-#panel-notif .notif-list { display:flex; flex-direction:column; gap:12px; }
-
+/* ══════════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════════ */
+.notif-list { display: flex; flex-direction: column; gap: 12px; }
 .notif-card {
-  background:var(--bg-card);
-  border:1px solid rgba(224,48,64,0.28);
-  border-left:3px solid var(--notif-red);
-  border-radius:var(--radius); padding:18px 20px;
-  animation:slideInLeft 0.35s ease;
-  display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
+  background: var(--bg-card); border: 1px solid rgba(224,48,64,0.28);
+  border-left: 3px solid var(--notif-red); border-radius: var(--radius); padding: 18px 20px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  animation: slideInL 0.35s ease;
 }
-@keyframes slideInLeft { from{opacity:0;transform:translateX(-20px)} }
-
-.notif-text { flex:1; }
-.notif-title { font-family:'Cinzel',serif; font-size:0.88rem; font-weight:600; color:var(--text-bright); margin-bottom:4px; }
-.notif-body { font-size:0.92rem; color:var(--text-dim); }
-.notif-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
-
+@keyframes slideInL { from{opacity:0;transform:translateX(-20px)} }
+.notif-txt { flex: 1; }
+.notif-title { font-family: 'Cinzel', serif; font-size: 0.88rem; font-weight: 600; color: var(--text-bright); margin-bottom: 4px; }
+.notif-body  { font-size: 0.92rem; color: var(--text-dim); }
+.notif-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 .btn-open-chat {
-  font-family:'Cinzel',serif; font-size:0.64rem; font-weight:700; letter-spacing:0.12em;
-  text-transform:uppercase; color:var(--bg-abyss);
-  background:linear-gradient(135deg, var(--teal), var(--teal-bright));
-  border:none; border-radius:4px; padding:8px 16px; cursor:pointer;
-  transition:all var(--transition); box-shadow:0 0 14px rgba(40,196,168,0.25);
+  font-family: 'Cinzel', serif; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--bg-abyss); background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+  border: none; border-radius: 4px; padding: 8px 16px; cursor: pointer; transition: all var(--transition);
+  box-shadow: 0 0 14px rgba(40,196,168,0.25);
 }
-.btn-open-chat:hover { box-shadow:0 0 25px rgba(40,196,168,0.4); transform:translateY(-1px); }
+.btn-open-chat:hover { box-shadow: 0 0 25px rgba(40,196,168,0.4); transform: translateY(-1px); }
+.btn-dismiss { background: none; border: none; color: var(--text-dim); font-size: 1rem; padding: 4px 8px; cursor: pointer; transition: color var(--transition); }
+.btn-dismiss:hover { color: var(--crimson-bright); }
 
-.btn-dismiss-notif {
-  background:none; border:none; color:var(--text-dim); font-size:1rem; cursor:pointer;
-  padding:4px 8px; transition:color var(--transition);
-}
-.btn-dismiss-notif:hover { color:var(--crimson-bright); }
-
-/* ═══════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    CHAT WINDOW
-═══════════════════════════════════════════════════════ */
+══════════════════════════════════════════════ */
 .chat-overlay {
-  position:fixed; inset:0; z-index:150;
-  background:rgba(4,4,10,0.82);
-  display:flex; align-items:center; justify-content:center; padding:20px;
-  opacity:0; pointer-events:none;
-  transition:opacity 0.25s;
+  position: fixed; inset: 0; z-index: 150; background: rgba(4,4,10,0.82);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
 }
-.chat-overlay.open { opacity:1; pointer-events:all; }
+.chat-overlay.open { opacity: 1; pointer-events: all; }
 
-.chat-window {
-  background:var(--bg-card); border:1px solid var(--border-glow);
-  border-radius:var(--radius); width:100%; max-width:520px; max-height:85vh;
-  display:flex; flex-direction:column;
-  box-shadow:var(--shadow-deep), 0 0 60px rgba(90,61,158,0.2);
-  transform:scale(0.9) translateY(20px);
-  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+.chat-win {
+  background: var(--bg-card); border: 1px solid var(--border-glow); border-radius: var(--radius);
+  width: 100%; max-width: 520px; max-height: 85vh;
+  display: flex; flex-direction: column;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.8), 0 0 60px rgba(90,61,158,0.2);
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
 }
-.chat-overlay.open .chat-window { transform:scale(1) translateY(0); }
+.chat-overlay.open .chat-win { transform: scale(1) translateY(0); }
 
-.chat-header {
-  display:flex; align-items:center; justify-content:space-between;
-  padding:16px 20px; border-bottom:1px solid var(--border-dim);
-  background:linear-gradient(to right, rgba(90,61,158,0.1), transparent);
-  flex-shrink:0;
+.chat-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border-dim);
+  background: linear-gradient(to right, rgba(90,61,158,0.1), transparent); flex-shrink: 0;
 }
-.chat-header-info { flex:1; min-width:0; }
-.chat-title {
-  font-family:'Cinzel',serif; font-size:0.88rem; font-weight:700;
-  color:var(--text-bright); letter-spacing:0.04em;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.chat-subtitle { font-size:0.82rem; color:var(--text-dim); font-style:italic; }
-
+.chat-hdr-info { flex: 1; min-width: 0; }
+.chat-title { font-family: 'Cinzel', serif; font-size: 0.88rem; font-weight: 700; color: var(--text-bright); letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-sub   { font-size: 0.82rem; color: var(--text-dim); font-style: italic; }
 .btn-close-chat {
-  background:none; border:1px solid rgba(139,26,46,0.3); border-radius:4px;
-  color:var(--text-dim); font-size:0.85rem; padding:5px 12px; cursor:pointer;
-  font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase;
-  transition:all var(--transition); flex-shrink:0;
+  background: none; border: 1px solid rgba(139,26,46,0.3); border-radius: 4px;
+  color: var(--text-dim); font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 5px 12px; cursor: pointer; flex-shrink: 0; transition: all var(--transition);
 }
-.btn-close-chat:hover { background:rgba(139,26,46,0.15); border-color:var(--crimson); color:var(--crimson-bright); }
+.btn-close-chat:hover { background: rgba(139,26,46,0.15); border-color: var(--crimson); color: var(--crimson-bright); }
 
-.chat-messages {
-  flex:1; overflow-y:auto; padding:20px;
-  display:flex; flex-direction:column; gap:10px;
-  scrollbar-width:thin; scrollbar-color:var(--border-mid) transparent;
+.chat-msgs {
+  flex: 1; overflow-y: auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  scrollbar-width: thin; scrollbar-color: var(--border-mid) transparent;
 }
-.chat-messages::-webkit-scrollbar { width:4px; }
-.chat-messages::-webkit-scrollbar-thumb { background:var(--border-mid); border-radius:2px; }
+.chat-msgs::-webkit-scrollbar { width: 4px; }
+.chat-msgs::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
 
-.chat-msg {
-  max-width:82%; animation:msgIn 0.25s ease;
-}
+.msg { max-width: 82%; animation: msgIn 0.22s ease; }
 @keyframes msgIn { from{opacity:0;transform:translateY(6px)} }
-.chat-msg.mine { align-self:flex-end; }
-.chat-msg.theirs { align-self:flex-start; }
+.msg.mine   { align-self: flex-end; }
+.msg.theirs { align-self: flex-start; }
+.msg-nick { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 4px; }
+.msg.mine .msg-nick { text-align: right; color: var(--gold-dim); }
+.bubble { border-radius: 6px; padding: 10px 14px; font-size: 0.95rem; line-height: 1.45; word-break: break-word; }
+.msg.mine   .bubble { background: linear-gradient(135deg, var(--purple-dim), rgba(112,64,200,0.3)); border: 1px solid rgba(112,64,200,0.3); color: var(--text-bright); }
+.msg.theirs .bubble { background: var(--bg-card2); border: 1px solid var(--border-dim); color: var(--text-mid); }
+.msg-time { font-size: 0.72rem; color: var(--text-dim); margin-top: 4px; text-align: right; }
+.sys-msg { text-align: center; font-family: 'Cinzel', serif; font-size: 0.63rem; letter-spacing: 0.12em; color: var(--text-dim); padding: 8px; border-top: 1px solid var(--border-dim); border-bottom: 1px solid var(--border-dim); margin: 4px 0; }
 
-.msg-nick {
-  font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.1em;
-  color:var(--text-dim); margin-bottom:4px;
-}
-.chat-msg.mine .msg-nick { text-align:right; color:var(--gold-dim); }
+.chat-input-row { display: flex; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--border-dim); flex-shrink: 0; background: rgba(0,0,0,0.2); }
+.chat-inp { flex: 1; background: var(--bg-input); border: 1px solid var(--border-dim); border-radius: 4px; color: var(--text-bright); font-family: 'Crimson Pro', serif; font-size: 0.97rem; padding: 10px 14px; outline: none; resize: none; transition: border-color var(--transition); }
+.chat-inp:focus { border-color: var(--border-glow); }
+.chat-inp::placeholder { color: var(--text-dim); font-style: italic; }
+.btn-send { background: linear-gradient(135deg, var(--purple-dim), var(--purple)); border: 1px solid var(--purple); border-radius: 4px; color: var(--text-bright); font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 10px 18px; cursor: pointer; flex-shrink: 0; transition: all var(--transition); box-shadow: 0 0 14px rgba(112,64,200,0.25); }
+.btn-send:hover { box-shadow: 0 0 25px rgba(112,64,200,0.4); }
 
-.msg-bubble {
-  border-radius:6px; padding:10px 14px; font-size:0.95rem; line-height:1.45;
-  word-break:break-word;
-}
-.chat-msg.mine .msg-bubble {
-  background:linear-gradient(135deg, var(--purple-dim), rgba(112,64,200,0.3));
-  border:1px solid rgba(112,64,200,0.3); color:var(--text-bright);
-}
-.chat-msg.theirs .msg-bubble {
-  background:var(--bg-card2); border:1px solid var(--border-dim); color:var(--text-mid);
-}
-.msg-time { font-size:0.72rem; color:var(--text-dim); margin-top:4px; text-align:right; }
-
-.chat-system-msg {
-  text-align:center; font-family:'Cinzel',serif; font-size:0.65rem;
-  letter-spacing:0.12em; color:var(--text-dim); padding:8px;
-  border-top:1px solid var(--border-dim); border-bottom:1px solid var(--border-dim);
-  margin:4px 0;
-}
-
-.chat-input-row {
-  display:flex; gap:10px; padding:16px 20px;
-  border-top:1px solid var(--border-dim); flex-shrink:0;
-  background:rgba(0,0,0,0.2);
-}
-.chat-input {
-  flex:1; background:#09081a; border:1px solid var(--border-dim);
-  border-radius:4px; color:var(--text-bright);
-  font-family:'Crimson Pro',serif; font-size:0.97rem;
-  padding:10px 14px; outline:none; resize:none;
-  transition:border-color var(--transition);
-}
-.chat-input:focus { border-color:var(--border-glow); }
-.chat-input::placeholder { color:var(--text-dim); font-style:italic; }
-
-.btn-send-msg {
-  background:linear-gradient(135deg, var(--purple-dim), var(--purple));
-  border:1px solid var(--purple); border-radius:4px;
-  color:var(--text-bright); font-family:'Cinzel',serif;
-  font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase;
-  padding:10px 18px; cursor:pointer; flex-shrink:0;
-  transition:all var(--transition); box-shadow:0 0 14px rgba(112,64,200,0.25);
-}
-.btn-send-msg:hover { box-shadow:0 0 25px rgba(112,64,200,0.4); }
-
-/* ═══════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    TOAST
-═══════════════════════════════════════════════════════ */
+══════════════════════════════════════════════ */
 .toast {
-  position:fixed; bottom:28px; right:28px; z-index:300;
-  background:var(--bg-card2); border:1px solid var(--border-glow);
-  border-left:3px solid var(--gold); border-radius:var(--radius);
-  padding:15px 22px; color:var(--text-bright);
-  font-family:'Cinzel',serif; font-size:0.72rem; letter-spacing:0.1em;
-  box-shadow:var(--shadow-deep); max-width:320px;
-  transform:translateX(130%); transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  position: fixed; bottom: 28px; right: 28px; z-index: 300;
+  background: var(--bg-card2); border: 1px solid var(--border-glow); border-left: 3px solid var(--gold);
+  border-radius: var(--radius); padding: 15px 22px; color: var(--text-bright);
+  font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.1em;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.8); max-width: 320px;
+  transform: translateX(130%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
 }
-.toast.show { transform:translateX(0); }
-@media(max-width:480px) {
-  .toast { bottom:12px; right:12px; left:12px; max-width:none; }
-}
+.toast.show { transform: translateX(0); }
+@media(max-width:480px) { .toast { bottom:12px; right:12px; left:12px; max-width:none; } }
 
-/* ═══════════════════════════════════════════════════════
-   MISC
-═══════════════════════════════════════════════════════ */
-.ornament { text-align:center; padding:40px 0 20px; color:var(--border-dim); letter-spacing:0.5em; }
+.ornament { text-align: center; padding: 40px 0 20px; color: var(--border-dim); letter-spacing: 0.5em; }
 
-.reconnect-bar {
-  position:fixed; top:0; left:0; right:0; z-index:400;
-  background:var(--crimson-dim); border-bottom:1px solid var(--crimson);
-  color:var(--text-bright); font-family:'Cinzel',serif;
-  font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase;
-  text-align:center; padding:10px;
-  transform:translateY(-100%); transition:transform 0.3s;
+/* Error alert inside form */
+.form-error {
+  background: rgba(139,26,46,0.15); border: 1px solid var(--crimson);
+  border-radius: 4px; padding: 10px 16px;
+  font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.1em;
+  color: var(--crimson-bright); margin-top: 12px; display: none;
 }
-.reconnect-bar.show { transform:translateY(0); }
+.form-error.show { display: block; }
 </style>
 </head>
 <body>
@@ -695,85 +468,66 @@ textarea { resize:vertical; min-height:76px; }
   <div class="overlay-box">
     <span class="overlay-rune">⚔</span>
     <h2>Witaj, Taernijczyku!</h2>
-    <p>Zanim wkroczysz na arenę poszukiwaczy drużyn,<br>powiedz nam swój nick w grze.</p>
+    <p>Podaj swój nick, aby dołączyć do forum poszukiwaczy drużyn.</p>
     <div class="field" style="text-align:left;margin-bottom:20px;">
       <label><span class="lico">👤</span> Nick gracza</label>
       <input type="text" id="setup-nick" placeholder="Twój nick w grze..." maxlength="32" autocomplete="off">
     </div>
-    <button class="btn-submit" onclick="confirmNick()" style="width:100%">Wejdź na forum drużyn</button>
+    <button class="btn-submit" onclick="confirmNick()">Wejdź na forum drużyn</button>
   </div>
 </div>
 
-<!-- RECONNECT BAR -->
-<div class="reconnect-bar" id="reconnect-bar">⚠ Utracono połączenie — ponowne łączenie…</div>
-
 <!-- CHAT OVERLAY -->
 <div class="chat-overlay" id="chat-overlay">
-  <div class="chat-window" id="chat-window">
-    <div class="chat-header">
-      <div class="chat-header-info">
+  <div class="chat-win" id="chat-win">
+    <div class="chat-hdr">
+      <div class="chat-hdr-info">
         <div class="chat-title" id="chat-title">Czat drużyny</div>
-        <div class="chat-subtitle" id="chat-subtitle"></div>
+        <div class="chat-sub"   id="chat-sub"></div>
       </div>
       <button class="btn-close-chat" onclick="closeChat()">✕ Zamknij</button>
     </div>
-    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-msgs" id="chat-msgs"></div>
     <div class="chat-input-row">
-      <textarea class="chat-input" id="chat-input" placeholder="Wpisz wiadomość…" rows="1" maxlength="500"></textarea>
-      <button class="btn-send-msg" onclick="sendChatMessage()">Wyślij</button>
+      <textarea class="chat-inp" id="chat-inp" placeholder="Napisz wiadomość…" rows="1" maxlength="500"></textarea>
+      <button class="btn-send" onclick="sendMsg()">Wyślij</button>
     </div>
   </div>
 </div>
 
 <!-- TOAST -->
-<div class="toast" id="toast"><span id="toast-msg"></span></div>
+<div class="toast" id="toast"><span id="toast-txt"></span></div>
 
-<!-- MAIN CONTENT -->
+<!-- MAIN -->
 <div class="wrap">
   <header>
     <span class="hdr-eyebrow">⚔ Taern · Broken Ranks · Wyszukiwarka Drużyn ⚔</span>
     <h1>Znajdź <em>Drużynę</em></h1>
     <div class="hdr-sep"><div class="hdr-gem"></div></div>
-    <p class="hdr-sub">Szukaj towarzyszy na bossy, instancje i wyprawy — w czasie rzeczywistym</p>
+    <p class="hdr-sub">Szukaj towarzyszy na bossy i instancje — w czasie rzeczywistym</p>
     <div class="status-bar">
-      <div class="status-pill">
-        <div class="status-dot online"></div>
-        <span id="online-count">0</span> online
-      </div>
-      <div class="status-pill">
-        <div class="status-dot" id="ws-dot"></div>
-        <span id="ws-status">Łączenie…</span>
-      </div>
-      <div class="status-pill">
-        <div class="status-dot" style="background:var(--gold);box-shadow:0 0 6px var(--gold)"></div>
-        Gracz: <strong id="my-nick-display" style="color:var(--gold);margin-left:5px;">—</strong>
-      </div>
+      <div class="status-pill"><div class="sdot alive"></div><span id="ads-total">0</span> ogłoszeń</div>
+      <div class="status-pill"><div class="sdot" id="ps-dot"></div><span id="ps-status">Łączenie…</span></div>
+      <div class="status-pill"><div class="sdot" style="background:var(--gold);box-shadow:0 0 6px var(--gold)"></div>Gracz: <strong id="nick-display" style="color:var(--gold);margin-left:5px;">—</strong></div>
     </div>
   </header>
 
   <!-- TABS -->
   <div class="tabs">
-    <button class="tab-btn active" id="tab-new" onclick="switchTab('new')">⚔ Szukam Drużyny</button>
-    <button class="tab-btn" id="tab-browse" onclick="switchTab('browse')">
-      📜 Ogłoszenia
-      <span class="tab-badge" id="ads-badge">0</span>
-    </button>
-    <button class="tab-btn" id="tab-notif" onclick="switchTab('notif')" style="position:relative">
-      🔔 Powiadomienia
-      <span class="tab-badge" id="notif-badge">0</span>
-      <span class="notif-badge" id="notif-dot"></span>
-    </button>
+    <button class="tab-btn active" id="tab-new"    onclick="switchTab('new')"   >⚔ Szukam Drużyny</button>
+    <button class="tab-btn"        id="tab-browse" onclick="switchTab('browse')">📜 Ogłoszenia <span class="tab-badge" id="ads-badge">0</span></button>
+    <button class="tab-btn"        id="tab-notif"  onclick="switchTab('notif')" style="position:relative">🔔 Powiadomienia <span class="tab-badge" id="notif-badge">0</span><span class="notif-dot" id="notif-dot"></span></button>
   </div>
 
   <!-- PANEL: NEW AD -->
   <div class="panel active" id="panel-new">
     <div class="form-card">
-      <div class="fsec-title">Nowe Ogłoszenie</div>
-      <div class="form-grid">
+      <div class="fsec">Nowe Ogłoszenie</div>
+      <div class="fgrid">
 
         <div class="field">
           <label><span class="lico">👤</span> Nick gracza</label>
-          <input type="text" id="inp-nick" placeholder="Twój nick (auto)" maxlength="32" readonly>
+          <input type="text" id="inp-nick" placeholder="Auto z nicku" readonly>
         </div>
 
         <div class="field">
@@ -781,31 +535,26 @@ textarea { resize:vertical; min-height:76px; }
           <select id="inp-server">
             <option value="">— Wybierz serwer —</option>
             <optgroup label="🇵🇱 Polskie">
-              <option value="Vardis">Vardis</option>
-              <option value="Veskara">Veskara</option>
-              <option value="Thanar">Thanar (legacy)</option>
+              <option>Vardis</option><option>Veskara</option><option>Thanar</option>
             </optgroup>
             <optgroup label="🌍 Wielojęzyczne">
-              <option value="Wyvern">Wyvern</option>
-              <option value="Thalia">Thalia (legacy)</option>
-              <option value="Omnar">Omnar (mobilny)</option>
+              <option>Wyvern</option><option>Thalia</option><option>Omnar</option>
             </optgroup>
             <optgroup label="🇷🇺 Rosyjskie">
-              <option value="Naravar">Naravar</option>
-              <option value="Pavar">Pavar (legacy)</option>
+              <option>Naravar</option><option>Pavar</option>
             </optgroup>
           </select>
         </div>
 
         <div class="field">
           <label><span class="lico">💎</span> Power postaci</label>
-          <div class="input-unit-wrap">
+          <div class="iu-wrap">
             <input type="number" id="inp-power" placeholder="np. 15000" min="0" max="9999999">
-            <span class="input-unit">PWR</span>
+            <span class="iu-unit">PWR</span>
           </div>
-          <div class="power-bar-wrap">
-            <div class="power-bar"><div class="power-bar-fill" id="power-bar-fill"></div></div>
-            <span class="power-label" id="power-label">—</span>
+          <div class="pbar-wrap">
+            <div class="pbar"><div class="pbar-fill" id="pbar-fill"></div></div>
+            <span class="pbar-lbl" id="pbar-lbl">—</span>
           </div>
         </div>
 
@@ -814,73 +563,51 @@ textarea { resize:vertical; min-height:76px; }
           <select id="inp-boss">
             <option value="">— Wybierz bossa —</option>
             <optgroup label="Solo (1 gracz)">
-              <option value="Ropucha">Ropucha (solo)</option>
-              <option value="Ivravul">Ivravul (solo)</option>
-              <option value="Draugul">Draugul (solo)</option>
+              <option>Ropucha</option><option>Ivravul</option><option>Draugul</option>
             </optgroup>
-            <optgroup label="⚔ Niskie poziomy (lvl 10–30)">
-              <option value="Herszt">Herszt</option>
-              <option value="Krzyżak">Krzyżak</option>
+            <optgroup label="⚔ Niskie poziomy (10–30)">
+              <option>Herszt</option><option>Krzyżak</option>
             </optgroup>
             <optgroup label="⚔ Poziomy 30–55">
-              <option value="Ichtion">Ichtion</option>
-              <option value="Geomorph">Geomorph</option>
-              <option value="Władca Marionetek">Władca Marionetek</option>
-              <option value="Duch Energii">Duch Energii</option>
-              <option value="Duch Zimna">Duch Zimna</option>
-              <option value="Duch Ognia">Duch Ognia</option>
+              <option>Ichtion</option><option>Geomorph</option>
+              <option>Władca Marionetek</option>
+              <option>Duch Energii</option><option>Duch Zimna</option><option>Duch Ognia</option>
             </optgroup>
             <optgroup label="⚔ Poziomy 55–75">
-              <option value="Babadek">Babadek (Wieża)</option>
-              <option value="Gregorius">Gregorius (Wieża)</option>
-              <option value="Ghadira">Ghadira (Wieża)</option>
-              <option value="Garthmog">Garthmog</option>
-              <option value="Komandor">Komandor</option>
-              <option value="Niedźwiedź">Niedźwiedź</option>
-              <option value="Duch Zamku">Duch Zamku</option>
-              <option value="Heurokratos">Heurokratos</option>
+              <option>Babadek</option><option>Gregorius</option><option>Ghadira</option>
+              <option>Garthmog</option><option>Komandor</option>
+              <option>Niedźwiedź</option><option>Duch Zamku</option><option>Heurokratos</option>
             </optgroup>
             <optgroup label="⚔ Poziomy 75–100">
-              <option value="Konstrukt">Konstrukt</option>
-              <option value="Modliszka">Modliszka</option>
-              <option value="Tygrys">Tygrys</option>
-              <option value="Fyodor">Fyodor</option>
-              <option value="GMO">GMO</option>
-              <option value="Angwalf-Htaga">Angwalf-Htaga</option>
-              <option value="Jaskółka">Jaskółka</option>
+              <option>Konstrukt</option><option>Modliszka</option><option>Tygrys</option>
+              <option>Fyodor</option><option>GMO</option>
+              <option>Angwalf-Htaga</option><option>Jaskółka</option>
             </optgroup>
-            <optgroup label="⚔ Endgame (lvl 100+)">
-              <option value="Valdarog">Valdarog</option>
-              <option value="Wendigo">Wendigo</option>
-              <option value="Vough">Vough (Pod Lodem)</option>
-              <option value="Vidvar">Vidvar (Pod Lodem)</option>
-              <option value="Nidhogg">Nidhogg (Pod Lodem)</option>
-              <option value="Aqua Regis">Aqua Regis</option>
-              <option value="Selena">Selena</option>
-              <option value="Lugus">Lugus</option>
-              <option value="Jastrzębior">Jastrzębior</option>
-              <option value="Morana">Morana</option>
-              <option value="Admirał">Admirał</option>
-              <option value="Tarul">Tarul</option>
+            <optgroup label="⚔ Endgame (100+)">
+              <option>Valdarog</option><option>Wendigo</option>
+              <option>Vough</option><option>Vidvar</option><option>Nidhogg</option>
+              <option>Aqua Regis</option><option>Selena</option><option>Lugus</option>
+              <option>Jastrzębior</option><option>Morana</option>
+              <option>Admirał</option><option>Tarul</option>
             </optgroup>
           </select>
         </div>
 
         <div class="field full">
           <label><span class="lico">🛡</span> Klasa postaci</label>
-          <div class="class-grid" id="class-grid">
-            <button type="button" class="class-btn" data-cls="Rycerz"   onclick="pickClass(this)">⚔ Rycerz</button>
-            <button type="button" class="class-btn" data-cls="Wojownik" onclick="pickClass(this)">🗡 Wojownik</button>
+          <div class="class-grid">
+            <button type="button" class="class-btn" data-cls="Rycerz"    onclick="pickClass(this)">⚔ Rycerz</button>
+            <button type="button" class="class-btn" data-cls="Wojownik"  onclick="pickClass(this)">🗡 Wojownik</button>
             <button type="button" class="class-btn" data-cls="Tropiciel" onclick="pickClass(this)">🏹 Tropiciel</button>
             <button type="button" class="class-btn" data-cls="Mag"       onclick="pickClass(this)">🔮 Mag</button>
-            <button type="button" class="class-btn" data-cls="Kapłan"   onclick="pickClass(this)">✨ Kapłan</button>
-            <button type="button" class="class-btn" data-cls="Druid"    onclick="pickClass(this)">🌿 Druid</button>
+            <button type="button" class="class-btn" data-cls="Kapłan"    onclick="pickClass(this)">✨ Kapłan</button>
+            <button type="button" class="class-btn" data-cls="Druid"     onclick="pickClass(this)">🌿 Druid</button>
           </div>
         </div>
 
         <div class="field">
           <label><span class="lico">⚡</span> Poziom trudności</label>
-          <select id="inp-difficulty">
+          <select id="inp-diff">
             <option value="">— Dowolny —</option>
             <option value="Poznanie">Poznanie (łatwy)</option>
             <option value="Przygoda">Przygoda (normalny)</option>
@@ -892,11 +619,8 @@ textarea { resize:vertical; min-height:76px; }
           <label><span class="lico">👥</span> Szukam</label>
           <select id="inp-slots">
             <option value="">— Ilu graczy? —</option>
-            <option value="1 gracza">1 gracza</option>
-            <option value="2 graczy">2 graczy</option>
-            <option value="3 graczy">3 graczy</option>
-            <option value="4 graczy">4 graczy</option>
-            <option value="Pełna drużyna">Pełna drużyna (5)</option>
+            <option>1 gracza</option><option>2 graczy</option><option>3 graczy</option>
+            <option>4 graczy</option><option value="Pełna drużyna">Pełna drużyna (5)</option>
           </select>
         </div>
 
@@ -905,6 +629,8 @@ textarea { resize:vertical; min-height:76px; }
           <textarea id="inp-note" placeholder="np. Mam mikrofon, znam taktykę, szukam heala…" maxlength="200"></textarea>
         </div>
       </div>
+
+      <div class="form-error" id="form-error"></div>
       <button class="btn-submit" id="btn-post" onclick="postAd()">⚔ Opublikuj Ogłoszenie</button>
     </div>
   </div>
@@ -914,29 +640,22 @@ textarea { resize:vertical; min-height:76px; }
     <div class="filters">
       <div class="flt-grp">
         <span class="flt-lbl">Serwer:</span>
-        <select class="flt-sel" id="flt-server" onchange="renderAds()">
+        <select class="flt-sel" id="flt-srv" onchange="renderAds()">
           <option value="">Wszystkie</option>
-          <option value="Vardis">Vardis</option>
-          <option value="Veskara">Veskara</option>
-          <option value="Thanar">Thanar</option>
-          <option value="Wyvern">Wyvern</option>
-          <option value="Thalia">Thalia</option>
-          <option value="Omnar">Omnar</option>
-          <option value="Naravar">Naravar</option>
-          <option value="Pavar">Pavar</option>
+          <option>Vardis</option><option>Veskara</option><option>Thanar</option>
+          <option>Wyvern</option><option>Thalia</option><option>Omnar</option>
+          <option>Naravar</option><option>Pavar</option>
         </select>
       </div>
       <div class="flt-grp">
         <span class="flt-lbl">Boss:</span>
-        <select class="flt-sel" id="flt-boss" onchange="renderAds()">
-          <option value="">Wszystkie</option>
-        </select>
+        <select class="flt-sel" id="flt-boss" onchange="renderAds()"><option value="">Wszystkie</option></select>
       </div>
       <input type="text" class="flt-inp" id="flt-nick" placeholder="Szukaj gracza…" oninput="renderAds()">
       <span class="res-count" id="res-count">0 ogłoszeń</span>
     </div>
     <div class="ads-grid" id="ads-grid"></div>
-    <div class="empty-state" id="empty-state" style="display:none">
+    <div class="empty" id="empty-ads" style="display:none">
       <span class="empty-rune">⚔</span>
       <h3>Brak ogłoszeń</h3>
       <p>Nikt jeszcze nie szuka drużyny. Bądź pierwszy!</p>
@@ -946,7 +665,7 @@ textarea { resize:vertical; min-height:76px; }
   <!-- PANEL: NOTIFICATIONS -->
   <div class="panel" id="panel-notif">
     <div class="notif-list" id="notif-list"></div>
-    <div class="empty-state" id="notif-empty" style="display:none">
+    <div class="empty" id="empty-notif" style="display:none">
       <span class="empty-rune">🔔</span>
       <h3>Brak powiadomień</h3>
       <p>Tu pojawią się prośby o dołączenie do Twojej drużyny.</p>
@@ -957,528 +676,531 @@ textarea { resize:vertical; min-height:76px; }
 </div>
 
 <script>
-/* ═════════════════════════════════════════════════════════
-   STATE
-═════════════════════════════════════════════════════════ */
-let myNick        = localStorage.getItem('br_nick') || '';
-let mySocketId    = null;
-let ws            = null;
-let wsReady       = false;
-let reconnectTimer = null;
-let adsMap        = new Map();      // adId → adObj
-let notifList     = [];             // notifications array
-let openChatId    = null;           // currently open chat id
-let selectedClass = '';
-let MAX_PWR       = 220000;
+/* ══════════════════════════════════════════════
+   CONFIG — Vercel environment variables are
+   injected server-side; here we fetch them
+   from a meta tag set by a build step, OR
+   use a /api/config endpoint.
+   For simplicity: set PUSHER_KEY and CLUSTER
+   directly here during first deploy.
+══════════════════════════════════════════════ */
+const PUSHER_KEY     = document.querySelector('meta[name="pusher-key"]')?.content     || 'YOUR_PUSHER_KEY';
+const PUSHER_CLUSTER = document.querySelector('meta[name="pusher-cluster"]')?.content || 'eu';
 
-/* ═════════════════════════════════════════════════════════
-   NICK OVERLAY
-═════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let myNick       = localStorage.getItem('br_nick') || '';
+let myAdIds      = JSON.parse(localStorage.getItem('br_my_ads') || '[]');
+let adsMap       = new Map();
+let notifList    = [];
+let openChatCh   = null;   // currently open chat Pusher channel name
+let openChatId   = null;
+let pusher       = null;
+let pubChannel   = null;   // 'party-finder' public channel
+let myPrivateCh  = null;   // 'private-user-{socketId}'
+let pusherSocketId = null;
+let selectedClass  = '';
+
+const BOSS_ICONS = {
+  'Ichtion':'🦑','Ropucha':'🐸','Geomorph':'🪨','Garthmog':'🐉','Komandor':'⚓',
+  'Modliszka':'🦗','Tygrys':'🐯','Wendigo':'❄️','Morana':'💀','Nidhogg':'🐍',
+  'Jaskółka':'🦅','Aqua Regis':'🌊','Selena':'🌙','Lugus':'☀️','Valdarog':'🔥',
+  'GMO':'🧬','Duch Zamku':'👻','Duch Energii':'⚡','Duch Zimna':'❄️','Duch Ognia':'🔥',
+  'Babadek':'🏰','Gregorius':'🏰','Ghadira':'🏰','Konstrukt':'🤖','Ivravul':'👁️',
+  'Draugul':'🧟','Admirał':'⚓','Tarul':'⏳','Fyodor':'🗡️','Angwalf-Htaga':'🌑',
+  'Vough':'🧊','Vidvar':'🧊','Władca Marionetek':'🎭','Jastrzębior':'🦅',
+  'Niedźwiedź':'🐻','Heurokratos':'📜','Herszt':'💀','Krzyżak':'✝️',
+};
+const CLS_EMOJI = {'Rycerz':'⚔','Wojownik':'🗡','Tropiciel':'🏹','Mag':'🔮','Kapłan':'✨','Druid':'🌿'};
+const DIFF_CLS  = {'Poznanie':'d-p','Przygoda':'d-a','Wyzwanie':'d-w'};
+
+/* ══════════════════════════════════════════════
+   NICK SETUP
+══════════════════════════════════════════════ */
 function confirmNick() {
-  const val = document.getElementById('setup-nick').value.trim();
-  if (!val) { showToast('⚠ Wpisz swój nick!', 'err'); return; }
-  myNick = val;
+  const v = document.getElementById('setup-nick').value.trim();
+  if (!v) { showToast('⚠ Wpisz swój nick!', 'err'); return; }
+  myNick = v;
   localStorage.setItem('br_nick', myNick);
   document.getElementById('nick-overlay').style.display = 'none';
-  document.getElementById('inp-nick').value = myNick;
-  document.getElementById('my-nick-display').textContent = myNick;
-  connectWS();
+  document.getElementById('inp-nick').value   = myNick;
+  document.getElementById('nick-display').textContent = myNick;
+  initPusher();
 }
+document.getElementById('setup-nick').addEventListener('keydown', e => { if(e.key==='Enter') confirmNick(); });
 
 function checkNick() {
   if (myNick) {
     document.getElementById('nick-overlay').style.display = 'none';
-    document.getElementById('inp-nick').value = myNick;
-    document.getElementById('my-nick-display').textContent = myNick;
-    connectWS();
-  } else {
-    document.getElementById('nick-overlay').style.display = 'flex';
+    document.getElementById('inp-nick').value  = myNick;
+    document.getElementById('nick-display').textContent = myNick;
+    initPusher();
   }
 }
 
-document.getElementById('setup-nick').addEventListener('keydown', e => {
-  if (e.key === 'Enter') confirmNick();
-});
+/* ══════════════════════════════════════════════
+   PUSHER SETUP
+══════════════════════════════════════════════ */
+function initPusher() {
+  // Pusher.logToConsole = true; // uncomment to debug
 
-/* ═════════════════════════════════════════════════════════
-   WEBSOCKET
-═════════════════════════════════════════════════════════ */
-function connectWS() {
-  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  const url   = `${proto}://${location.host}`;
+  pusher = new Pusher(PUSHER_KEY, {
+    cluster: PUSHER_CLUSTER,
+    channelAuthorization: {
+      endpoint: '/api/pusher/auth',
+      transport: 'ajax',
+      params: { nick: myNick },
+    },
+  });
 
-  ws = new WebSocket(url);
-
-  ws.onopen = () => {
-    wsReady = true;
-    setWsStatus(true);
-    document.getElementById('reconnect-bar').classList.remove('show');
-    clearTimeout(reconnectTimer);
-  };
-
-  ws.onclose = () => {
-    wsReady = false;
-    setWsStatus(false);
-    document.getElementById('reconnect-bar').classList.add('show');
-    reconnectTimer = setTimeout(connectWS, 3500);
-  };
-
-  ws.onerror = () => {
-    ws.close();
-  };
-
-  ws.onmessage = (event) => {
-    let msg;
-    try { msg = JSON.parse(event.data); } catch { return; }
-    handleServerMsg(msg);
-  };
+  pusher.connection.bind('connected', () => {
+    pusherSocketId = pusher.connection.socket_id;
+    setPusherStatus(true);
+    subscribePublic();
+    subscribePrivate();
+    loadAds();
+  });
+  pusher.connection.bind('disconnected', () => setPusherStatus(false));
+  pusher.connection.bind('error',        () => setPusherStatus(false));
 }
 
-function wsSend(payload) {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify(payload));
+function setPusherStatus(ok) {
+  document.getElementById('ps-dot').className    = 'sdot ' + (ok ? 'ok' : 'err');
+  document.getElementById('ps-status').textContent = ok ? 'Połączono' : 'Rozłączono';
+}
+
+function subscribePublic() {
+  pubChannel = pusher.subscribe('party-finder');
+
+  pubChannel.bind('ad-posted', (ad) => {
+    adsMap.set(ad.id, ad);
+    updateAdsBadge();
+    renderAds();
+    updateBossFilter();
+    if (!myAdIds.includes(ad.id)) showToast(`📜 Nowe: ${ad.nick} → ${ad.boss}`);
+  });
+
+  pubChannel.bind('ad-deleted', ({ adId }) => {
+    adsMap.delete(adId);
+    myAdIds = myAdIds.filter(id => id !== adId);
+    localStorage.setItem('br_my_ads', JSON.stringify(myAdIds));
+    updateAdsBadge();
+    renderAds();
+  });
+}
+
+function subscribePrivate() {
+  // Each user gets their own private channel to receive join requests
+  const chName = `private-user-${pusherSocketId}`;
+  myPrivateCh  = pusher.subscribe(chName);
+
+  myPrivateCh.bind('join-request', (data) => {
+    addNotification(data);
+    showToast(`⚔ ${data.joinerNick} chce dołączyć na ${data.adBoss}!`, 'notif');
+  });
+
+  myPrivateCh.bind('pusher:subscription_error', (err) => {
+    console.warn('Private channel auth error:', err);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   LOAD ADS
+══════════════════════════════════════════════ */
+async function loadAds() {
+  try {
+    const r = await fetch('/api/ads');
+    if (!r.ok) throw new Error(r.statusText);
+    const { ads } = await r.json();
+    adsMap.clear();
+    (ads || []).forEach(ad => adsMap.set(ad.id, ad));
+    updateAdsBadge();
+    renderAds();
+    updateBossFilter();
+  } catch (err) {
+    console.error('loadAds:', err);
+    showToast('⚠ Nie udało się załadować ogłoszeń.', 'err');
   }
 }
 
-function setWsStatus(ok) {
-  const dot = document.getElementById('ws-dot');
-  const lbl = document.getElementById('ws-status');
-  dot.className = 'status-dot ' + (ok ? 'ws-ok' : 'ws-err');
-  lbl.textContent = ok ? 'Połączono' : 'Rozłączono';
-}
-
-/* ═════════════════════════════════════════════════════════
-   SERVER MESSAGE HANDLER
-═════════════════════════════════════════════════════════ */
-function handleServerMsg(msg) {
-  switch (msg.type) {
-
-    case 'INIT':
-      mySocketId = msg.socketId;
-      document.getElementById('online-count').textContent = msg.onlineCount;
-      adsMap.clear();
-      msg.ads.forEach(ad => adsMap.set(ad.id, ad));
-      updateAdsBadge();
-      renderAds();
-      break;
-
-    case 'ONLINE_COUNT':
-      document.getElementById('online-count').textContent = msg.count;
-      break;
-
-    case 'AD_POSTED':
-      adsMap.set(msg.ad.id, msg.ad);
-      updateAdsBadge();
-      renderAds();
-      updateBossFilter();
-      if (msg.ad.authorSocketId !== mySocketId) {
-        showToast(`📜 Nowe ogłoszenie: ${msg.ad.nick} → ${msg.ad.boss}`);
-      }
-      break;
-
-    case 'AD_DELETED':
-      adsMap.delete(msg.adId);
-      updateAdsBadge();
-      renderAds();
-      break;
-
-    case 'JOIN_NOTIFICATION':
-      addNotification(msg);
-      showToast(`⚔ ${msg.joinerNick} chce dołączyć do Twojej grupy na ${msg.adBoss}!`, 'notif');
-      break;
-
-    case 'CHAT_OPENED':
-      openChat(msg.chat, msg.isNew);
-      break;
-
-    case 'CHAT_MESSAGE':
-      appendChatMessage(msg.message);
-      break;
-
-    case 'CHAT_CLOSED':
-      handleChatClosed(msg.chatId, msg.reason);
-      break;
-
-    case 'ERROR':
-      showToast('⚠ ' + msg.message, 'err');
-      break;
-  }
-}
-
-/* ═════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    FORM
-═════════════════════════════════════════════════════════ */
+══════════════════════════════════════════════ */
 function pickClass(btn) {
   const cls = btn.dataset.cls;
-  if (selectedClass === cls) {
-    selectedClass = '';
-    btn.classList.remove('selected');
-  } else {
-    document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('selected'));
-    selectedClass = cls; btn.classList.add('selected');
+  if (selectedClass === cls) { selectedClass = ''; btn.classList.remove('sel'); }
+  else {
+    document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('sel'));
+    selectedClass = cls; btn.classList.add('sel');
   }
 }
 
 document.getElementById('inp-power').addEventListener('input', function() {
   const v = parseInt(this.value) || 0;
-  document.getElementById('power-bar-fill').style.width = Math.min(v / MAX_PWR * 100, 100) + '%';
-  document.getElementById('power-label').textContent = v > 0 ? v.toLocaleString('pl') : '—';
+  document.getElementById('pbar-fill').style.width = Math.min(v / 220000 * 100, 100) + '%';
+  document.getElementById('pbar-lbl').textContent  = v > 0 ? v.toLocaleString('pl') : '—';
 });
 
-function postAd() {
-  if (!wsReady) { showToast('⚠ Brak połączenia z serwerem.', 'err'); return; }
+async function postAd() {
   const server = document.getElementById('inp-server').value;
   const boss   = document.getElementById('inp-boss').value;
-  if (!server) { showToast('⚠ Wybierz serwer!', 'err'); return; }
-  if (!boss)   { showToast('⚠ Wybierz bossa / instancję!', 'err'); return; }
+  const errEl  = document.getElementById('form-error');
 
-  wsSend({
-    type:       'POST_AD',
-    nick:       myNick,
-    server,
-    power:      document.getElementById('inp-power').value,
-    boss,
-    charClass:  selectedClass,
-    difficulty: document.getElementById('inp-difficulty').value,
-    slots:      document.getElementById('inp-slots').value,
-    note:       document.getElementById('inp-note').value,
-  });
-
-  // Reset form
-  document.getElementById('inp-server').value = '';
-  document.getElementById('inp-power').value  = '';
-  document.getElementById('inp-boss').value   = '';
-  document.getElementById('inp-difficulty').value = '';
-  document.getElementById('inp-slots').value  = '';
-  document.getElementById('inp-note').value   = '';
-  document.getElementById('power-bar-fill').style.width = '0%';
-  document.getElementById('power-label').textContent = '—';
-  selectedClass = '';
-  document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('selected'));
-
-  showToast('✅ Ogłoszenie opublikowane!');
-  setTimeout(() => switchTab('browse'), 700);
-}
-
-function deleteAd(adId) {
-  wsSend({ type: 'DELETE_AD', adId });
-}
-
-/* ═════════════════════════════════════════════════════════
-   RENDER ADS
-═════════════════════════════════════════════════════════ */
-function renderAds() {
-  const fServer = document.getElementById('flt-server').value;
-  const fBoss   = document.getElementById('flt-boss').value;
-  const fNick   = document.getElementById('flt-nick').value.toLowerCase();
-
-  let arr = Array.from(adsMap.values()).filter(ad => {
-    if (fServer && ad.server !== fServer) return false;
-    if (fBoss   && ad.boss   !== fBoss)   return false;
-    if (fNick   && !ad.nick.toLowerCase().includes(fNick)) return false;
-    return true;
-  }).sort((a, b) => b.createdAt - a.createdAt);
-
-  const plural = (n) => n === 1 ? 'ogłoszenie' : n >= 2 && n <= 4 ? 'ogłoszenia' : 'ogłoszeń';
-  document.getElementById('res-count').textContent = arr.length + ' ' + plural(arr.length);
-
-  const grid  = document.getElementById('ads-grid');
-  const empty = document.getElementById('empty-state');
-
-  if (arr.length === 0) {
-    grid.innerHTML = '';
-    empty.style.display = 'block';
+  if (!server || !boss) {
+    errEl.textContent = !server ? '⚠ Wybierz serwer!' : '⚠ Wybierz bossa / instancję!';
+    errEl.classList.add('show');
+    setTimeout(() => errEl.classList.remove('show'), 3000);
     return;
   }
+  errEl.classList.remove('show');
+
+  const btn = document.getElementById('btn-post');
+  btn.disabled = true; btn.textContent = 'Publikowanie…';
+
+  try {
+    const res = await fetch('/api/ads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nick:       myNick,
+        server,
+        power:      document.getElementById('inp-power').value,
+        boss,
+        charClass:  selectedClass,
+        difficulty: document.getElementById('inp-diff').value,
+        slots:      document.getElementById('inp-slots').value,
+        note:       document.getElementById('inp-note').value,
+      }),
+    });
+
+    if (!res.ok) {
+      const { error } = await res.json();
+      throw new Error(error || res.statusText);
+    }
+
+    const { ad } = await res.json();
+    myAdIds.push(ad.id);
+    localStorage.setItem('br_my_ads', JSON.stringify(myAdIds));
+
+    // Reset form
+    ['inp-server','inp-boss','inp-diff','inp-slots','inp-note'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el.tagName === 'SELECT') el.value = ''; else el.value = '';
+    });
+    document.getElementById('inp-power').value = '';
+    document.getElementById('pbar-fill').style.width = '0%';
+    document.getElementById('pbar-lbl').textContent  = '—';
+    selectedClass = '';
+    document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('sel'));
+
+    showToast('✅ Ogłoszenie opublikowane!');
+    setTimeout(() => switchTab('browse'), 700);
+  } catch (err) {
+    showToast('⚠ Błąd: ' + err.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = '⚔ Opublikuj Ogłoszenie';
+  }
+}
+
+async function deleteAd(adId) {
+  try {
+    const res = await fetch(`/api/ads/${adId}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error((await res.json()).error);
+    myAdIds = myAdIds.filter(id => id !== adId);
+    localStorage.setItem('br_my_ads', JSON.stringify(myAdIds));
+  } catch (err) {
+    showToast('⚠ Błąd usuwania: ' + err.message, 'err');
+  }
+}
+
+/* ══════════════════════════════════════════════
+   RENDER ADS
+══════════════════════════════════════════════ */
+function renderAds() {
+  const fS = document.getElementById('flt-srv').value;
+  const fB = document.getElementById('flt-boss').value;
+  const fN = document.getElementById('flt-nick').value.toLowerCase();
+
+  const arr = Array.from(adsMap.values())
+    .filter(a => (!fS || a.server === fS) && (!fB || a.boss === fB) && (!fN || a.nick.toLowerCase().includes(fN)))
+    .sort((a, b) => b.createdAt - a.createdAt);
+
+  const plural = n => n===1?'ogłoszenie':n>=2&&n<=4?'ogłoszenia':'ogłoszeń';
+  document.getElementById('res-count').textContent    = arr.length + ' ' + plural(arr.length);
+  document.getElementById('ads-total').textContent    = adsMap.size;
+
+  const grid  = document.getElementById('ads-grid');
+  const empty = document.getElementById('empty-ads');
+
+  if (arr.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
   empty.style.display = 'none';
   grid.innerHTML = arr.map((ad, i) => buildCard(ad, i)).join('');
 }
 
-function buildCard(ad, idx) {
-  const isOwn  = ad.authorSocketId === mySocketId;
-  const timeStr = relTime(ad.createdAt);
-  const powerStr = ad.power ? Number(ad.power).toLocaleString('pl') + ' PWR' : '— PWR';
-  const bossIcons = {
-    'Ichtion':'🦑','Ropucha':'🐸','Geomorph':'🪨','Garthmog':'🐉','Komandor':'⚓',
-    'Modliszka':'🦗','Tygrys':'🐯','Wendigo':'❄️','Morana':'💀','Nidhogg':'🐍',
-    'Jaskółka':'🦅','Aqua Regis':'🌊','Selena':'🌙','Lugus':'☀️','Valdarog':'🔥',
-    'GMO':'🧬','Duch Zamku':'👻','Duch Energii':'⚡','Duch Zimna':'❄️','Duch Ognia':'🔥',
-    'Babadek':'🏰','Gregorius':'🏰','Ghadira':'🏰','Konstrukt':'🤖','Ivravul':'👁️',
-    'Draugul':'🧟','Admirał':'⚓','Tarul':'⏳','Fyodor':'🗡️','Angwalf-Htaga':'🌑',
-    'Vough':'🧊','Vidvar':'🧊','Władca Marionetek':'🎭','Jastrzębior':'🦅',
-    'Niedźwiedź':'🐻','Heurokratos':'📜','Herszt':'💀','Krzyżak':'✝️'
-  };
-  const icon = bossIcons[ad.boss] || '☠';
-  const diffClass = {'Poznanie':'diff-discovery','Przygoda':'diff-adventure','Wyzwanie':'diff-challenge'}[ad.difficulty] || '';
-  const diffHTML  = ad.difficulty ? `<span class="diff-badge ${diffClass}">${ad.difficulty}</span>` : '';
-  const clsEmoji  = {'Rycerz':'⚔','Wojownik':'🗡','Tropiciel':'🏹','Mag':'🔮','Kapłan':'✨','Druid':'🌿'};
-  const clsHTML   = ad.charClass ? `<div class="ad-class-badge">${clsEmoji[ad.charClass]||''} ${e(ad.charClass)}</div>` : '';
-  const slotsHTML = ad.slots ? `<div class="ad-meta-item">👥 Szukam: <strong>${e(ad.slots)}</strong></div>` : '';
-  const noteHTML  = ad.note ? `<div class="ad-note">"${e(ad.note)}"</div>` : '';
+function buildCard(ad, i) {
+  const mine   = myAdIds.includes(ad.id);
+  const pwr    = ad.power ? Number(ad.power).toLocaleString('pl') + ' PWR' : '— PWR';
+  const ico    = BOSS_ICONS[ad.boss] || '☠';
+  const dCls   = DIFF_CLS[ad.difficulty] || '';
+  const dHTML  = ad.difficulty ? `<span class="diff-badge ${dCls}">${e(ad.difficulty)}</span>` : '';
+  const clsH   = ad.charClass  ? `<div class="cls-badge">${CLS_EMOJI[ad.charClass]||''} ${e(ad.charClass)}</div>` : '';
+  const slotH  = ad.slots ? `<div class="meta-item">👥 Szukam: <strong>${e(ad.slots)}</strong></div>` : '';
+  const noteH  = ad.note  ? `<div class="ad-note">"${e(ad.note)}"</div>` : '';
 
-  const actionBtn = isOwn
-    ? `<button class="btn-delete-ad" onclick="deleteAd('${ad.id}')">✕ Usuń</button>`
-    : `<button class="btn-join" onclick="requestJoin('${ad.id}')">⚔ Dołącz do drużyny</button>`;
+  const btn = mine
+    ? `<button class="btn-del"  onclick="deleteAd('${ad.id}')">✕ Usuń</button>`
+    : `<button class="btn-join" onclick="requestJoin('${ad.id}','${e(ad.nick)}','${e(ad.boss)}')">⚔ Dołącz do drużyny</button>`;
 
   return `
-    <div class="ad-card${isOwn ? ' own-card' : ''}" style="animation-delay:${idx*0.04}s">
+    <div class="ad-card${mine?' mine':''}" style="animation-delay:${i*0.04}s">
       <div class="ad-header">
-        <div>
-          <div class="ad-nick">${e(ad.nick)}</div>
-          ${clsHTML}
-        </div>
-        <span class="ad-server-tag">${e(ad.server)}</span>
+        <div><div class="ad-nick">${e(ad.nick)}</div>${clsH}</div>
+        <span class="ad-srv">${e(ad.server)}</span>
       </div>
       <div class="ad-boss-row">
-        <div class="ad-boss-icon">${icon}</div>
-        <span class="ad-boss-name">${e(ad.boss)}</span>
-        ${diffHTML}
+        <div class="boss-ico">${ico}</div>
+        <span class="ad-boss-name">${e(ad.boss)}</span> ${dHTML}
       </div>
       <div class="ad-meta">
-        <div class="ad-meta-item">💎 <strong>${powerStr}</strong></div>
-        ${slotsHTML}
+        <div class="meta-item">💎 <strong>${pwr}</strong></div>${slotH}
       </div>
-      ${noteHTML}
-      <div class="ad-footer">
-        <span class="ad-time">${timeStr}</span>
-        ${actionBtn}
-      </div>
+      ${noteH}
+      <div class="ad-footer"><span class="ad-time">${relTime(ad.createdAt)}</span>${btn}</div>
     </div>`;
 }
 
-/* ═════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    JOIN REQUEST
-═════════════════════════════════════════════════════════ */
-function requestJoin(adId) {
-  if (!wsReady) { showToast('⚠ Brak połączenia.', 'err'); return; }
-  wsSend({ type: 'JOIN_REQUEST', adId, joinerNick: myNick });
+══════════════════════════════════════════════ */
+async function requestJoin(adId, adNick, adBoss) {
+  if (!pusherSocketId) { showToast('⚠ Brak połączenia z Pusher.', 'err'); return; }
+
+  const ad = adsMap.get(adId);
+  if (!ad) { showToast('⚠ Ogłoszenie już nie istnieje.', 'err'); return; }
+
+  try {
+    const res = await fetch('/api/join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        adId,
+        adAuthorSocketId: ad.authorSocketId || adId, // stored with ad if available
+        joinerNick:       myNick,
+        joinerSocketId:   pusherSocketId,
+        adBoss,
+        adNick,
+      }),
+    });
+
+    if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+    const { chatId, chatChannel } = await res.json();
+
+    // Subscribe to chat channel and open it
+    subscribeChat(chatChannel, chatId, adNick, adBoss, false);
+    showToast('📨 Prośba wysłana! Czekaj na odpowiedź…');
+  } catch (err) {
+    showToast('⚠ ' + err.message, 'err');
+  }
 }
 
-/* ═════════════════════════════════════════════════════════
-   NOTIFICATIONS
-═════════════════════════════════════════════════════════ */
-function addNotification(msg) {
-  notifList.unshift(msg);
-  updateNotifBadge();
-  renderNotifications();
-}
-
-function renderNotifications() {
-  const list  = document.getElementById('notif-list');
-  const empty = document.getElementById('notif-empty');
-  if (notifList.length === 0) {
-    list.innerHTML = '';
-    empty.style.display = 'block';
+/* ══════════════════════════════════════════════
+   CHAT
+══════════════════════════════════════════════ */
+function subscribeChat(channelName, chatId, otherNick, boss, isAuthor) {
+  // Avoid duplicate subscriptions
+  if (pusher.channel(channelName)) {
+    openChatUI(channelName, chatId, otherNick, boss);
     return;
   }
+
+  const ch = pusher.subscribe(channelName);
+
+  ch.bind('pusher:subscription_succeeded', () => {
+    openChatUI(channelName, chatId, otherNick, boss);
+  });
+
+  ch.bind('client-message', (data) => {
+    appendMsg(data.nick, data.text, data.time, data.nick === myNick);
+  });
+
+  ch.bind('client-chat-closed', (data) => {
+    handleChatClosed(data.reason);
+  });
+}
+
+function openChatUI(channelName, chatId, otherNick, boss) {
+  openChatCh = channelName;
+  openChatId  = chatId;
+
+  document.getElementById('chat-title').textContent = `Czat z ${otherNick}`;
+  document.getElementById('chat-sub').textContent   = `Wyprawa: ${boss}`;
+  document.getElementById('chat-msgs').innerHTML     = '';
+
+  appendSysMsg('Czat otwarty — możecie ustalić szczegóły wyprawy!');
+
+  document.getElementById('chat-overlay').classList.add('open');
+  document.getElementById('chat-inp').focus();
+}
+
+function closeChat() {
+  if (openChatCh && pusher.channel(openChatCh)) {
+    try {
+      pusher.channel(openChatCh).trigger('client-chat-closed', { reason: 'Rozmówca zamknął czat.' });
+    } catch {}
+    pusher.unsubscribe(openChatCh);
+  }
+  openChatCh = null; openChatId = null;
+  document.getElementById('chat-overlay').classList.remove('open');
+}
+
+function sendMsg() {
+  const inp  = document.getElementById('chat-inp');
+  const text = inp.value.trim();
+  if (!text || !openChatCh) return;
+
+  const ch = pusher.channel(openChatCh);
+  if (!ch) return;
+
+  const payload = { nick: myNick, text, time: Date.now() };
+
+  try {
+    // client events require private channels (private-chat-*)
+    ch.trigger('client-message', payload);
+    appendMsg(myNick, text, payload.time, true);
+    inp.value = '';
+    inp.focus();
+  } catch (err) {
+    showToast('⚠ Nie można wysłać wiadomości.', 'err');
+  }
+}
+
+function appendMsg(nick, text, time, mine) {
+  const box = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (mine ? 'mine' : 'theirs');
+  const t = new Date(time).toLocaleTimeString('pl-PL', { hour:'2-digit', minute:'2-digit' });
+  div.innerHTML = `<div class="msg-nick">${e(nick)}</div><div class="bubble">${e(text)}</div><div class="msg-time">${t}</div>`;
+  box.appendChild(div);
+  requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+}
+
+function appendSysMsg(text) {
+  const div = document.createElement('div');
+  div.className = 'sys-msg'; div.textContent = text;
+  document.getElementById('chat-msgs').appendChild(div);
+}
+
+function handleChatClosed(reason) {
+  appendSysMsg('— ' + reason + ' —');
+  openChatCh = null; openChatId = null;
+  setTimeout(() => document.getElementById('chat-overlay').classList.remove('open'), 2000);
+}
+
+document.getElementById('chat-inp').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+document.getElementById('chat-overlay').addEventListener('click', ev => {
+  if (ev.target === document.getElementById('chat-overlay')) closeChat();
+});
+
+/* ══════════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════════ */
+function addNotification(data) {
+  notifList.unshift(data);
+  updateNotifBadge();
+  renderNotifs();
+}
+
+function renderNotifs() {
+  const list  = document.getElementById('notif-list');
+  const empty = document.getElementById('empty-notif');
+  if (notifList.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
   empty.style.display = 'none';
   list.innerHTML = notifList.map((n, i) => `
-    <div class="notif-card" id="notif-${i}">
-      <div class="notif-text">
+    <div class="notif-card">
+      <div class="notif-txt">
         <div class="notif-title">⚔ ${e(n.joinerNick)} chce dołączyć!</div>
-        <div class="notif-body">Do Twojej wyprawy na <strong>${e(n.adBoss)}</strong> chce dołączyć gracz <strong>${e(n.joinerNick)}</strong>.</div>
+        <div class="notif-body">Do wyprawy na <strong>${e(n.adBoss)}</strong> chce dołączyć <strong>${e(n.joinerNick)}</strong>.</div>
       </div>
       <div class="notif-actions">
         <button class="btn-open-chat" onclick="openChatFromNotif(${i})">💬 Otwórz czat</button>
-        <button class="btn-dismiss-notif" onclick="dismissNotif(${i})" title="Odrzuć">✕</button>
+        <button class="btn-dismiss"   onclick="dismissNotif(${i})">✕</button>
       </div>
     </div>`).join('');
 }
 
 function openChatFromNotif(i) {
   const n = notifList[i];
-  if (n) openChat(n.chat, false);
+  if (!n) return;
+  subscribeChat(n.chatChannel, n.chatId, n.joinerNick, n.adBoss, true);
 }
 
 function dismissNotif(i) {
-  notifList.splice(i, 1);
-  updateNotifBadge();
-  renderNotifications();
+  notifList.splice(i, 1); updateNotifBadge(); renderNotifs();
 }
 
 function updateNotifBadge() {
-  const badge = document.getElementById('notif-badge');
-  const dot   = document.getElementById('notif-dot');
-  badge.textContent = notifList.length;
-  if (notifList.length > 0) {
-    badge.classList.add('pulse');
-    dot.classList.add('show');
-    setTimeout(() => badge.classList.remove('pulse'), 700);
-  } else {
-    dot.classList.remove('show');
-  }
+  const b = document.getElementById('notif-badge');
+  const d = document.getElementById('notif-dot');
+  b.textContent = notifList.length;
+  b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 600);
+  if (notifList.length > 0) d.classList.add('show'); else d.classList.remove('show');
 }
 
-/* ═════════════════════════════════════════════════════════
-   CHAT
-═════════════════════════════════════════════════════════ */
-function openChat(chat, isNew) {
-  openChatId = chat.id;
-  const isAuthor = chat.authorSocketId === mySocketId;
-
-  document.getElementById('chat-title').textContent =
-    isAuthor
-      ? `Czat z ${chat.joinerNick}`
-      : `Czat z ${chat.adNick}`;
-  document.getElementById('chat-subtitle').textContent =
-    `Wyprawa: ${chat.adBoss}`;
-
-  const msgBox = document.getElementById('chat-messages');
-  msgBox.innerHTML = '';
-
-  if (isNew) {
-    appendSystemMsg('Czat rozpoczęty. Możecie ustalić szczegóły wyprawy!');
-  }
-
-  // Replay history
-  (chat.messages || []).forEach(m => renderMsgBubble(m));
-
-  document.getElementById('chat-overlay').classList.add('open');
-  document.getElementById('chat-input').focus();
-  scrollChatToBottom();
-}
-
-function closeChat() {
-  if (openChatId) {
-    wsSend({ type: 'CLOSE_CHAT', chatId: openChatId });
-  }
-  document.getElementById('chat-overlay').classList.remove('open');
-  openChatId = null;
-}
-
-function appendChatMessage(msgObj) {
-  if (openChatId !== msgObj.chatId) return;
-  renderMsgBubble(msgObj);
-  scrollChatToBottom();
-}
-
-function renderMsgBubble(msgObj) {
-  const isMe = (msgObj.isAuthor && mySocketId !== null)
-    ? (msgObj.isAuthor === (adsMap.has(msgObj.chatId) ? false : true))
-    : false;
-
-  // Simpler: determine mine by nick
-  const mine = msgObj.senderNick === myNick;
-  const div = document.createElement('div');
-  div.className = 'chat-msg ' + (mine ? 'mine' : 'theirs');
-  const t = new Date(msgObj.time).toLocaleTimeString('pl-PL', {hour:'2-digit',minute:'2-digit'});
-  div.innerHTML = `
-    <div class="msg-nick">${e(msgObj.senderNick)}</div>
-    <div class="msg-bubble">${e(msgObj.text)}</div>
-    <div class="msg-time">${t}</div>`;
-  document.getElementById('chat-messages').appendChild(div);
-  scrollChatToBottom();
-}
-
-function appendSystemMsg(text) {
-  const div = document.createElement('div');
-  div.className = 'chat-system-msg';
-  div.textContent = text;
-  document.getElementById('chat-messages').appendChild(div);
-}
-
-function handleChatClosed(chatId, reason) {
-  if (openChatId === chatId) {
-    appendSystemMsg('— ' + reason + ' —');
-    openChatId = null;
-    setTimeout(() => {
-      document.getElementById('chat-overlay').classList.remove('open');
-    }, 2000);
-  }
-}
-
-function sendChatMessage() {
-  if (!openChatId || !wsReady) return;
-  const input = document.getElementById('chat-input');
-  const text  = input.value.trim();
-  if (!text) return;
-  wsSend({ type: 'CHAT_MESSAGE', chatId: openChatId, nick: myNick, text });
-  input.value = '';
-  input.focus();
-}
-
-document.getElementById('chat-input').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    sendChatMessage();
-  }
-});
-
-// Close chat on overlay background click
-document.getElementById('chat-overlay').addEventListener('click', (e) => {
-  if (e.target === document.getElementById('chat-overlay')) closeChat();
-});
-
-function scrollChatToBottom() {
-  const box = document.getElementById('chat-messages');
-  requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
-}
-
-/* ═════════════════════════════════════════════════════════
-   TABS
-═════════════════════════════════════════════════════════ */
-function switchTab(tab) {
-  ['new','browse','notif'].forEach(t => {
-    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+/* ══════════════════════════════════════════════
+   MISC HELPERS
+══════════════════════════════════════════════ */
+function switchTab(t) {
+  ['new','browse','notif'].forEach(id => {
+    document.getElementById('panel-'+id).classList.toggle('active', id===t);
+    document.getElementById('tab-'+id).classList.toggle('active', id===t);
   });
-  if (tab === 'browse') renderAds();
-  if (tab === 'notif')  renderNotifications();
+  if (t==='browse') renderAds();
+  if (t==='notif')  renderNotifs();
 }
 
-/* ═════════════════════════════════════════════════════════
-   BADGE + FILTER HELPERS
-═════════════════════════════════════════════════════════ */
 function updateAdsBadge() {
   const b = document.getElementById('ads-badge');
   b.textContent = adsMap.size;
-  b.classList.add('pulse');
-  setTimeout(() => b.classList.remove('pulse'), 600);
+  b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 600);
+  document.getElementById('ads-total').textContent = adsMap.size;
 }
 
 function updateBossFilter() {
   const sel = document.getElementById('flt-boss');
   const cur = sel.value;
-  const bosses = [...new Set(Array.from(adsMap.values()).map(a => a.boss))].sort();
+  const bss = [...new Set(Array.from(adsMap.values()).map(a => a.boss))].sort();
   sel.innerHTML = '<option value="">Wszystkie bossy</option>' +
-    bosses.map(b => `<option value="${e(b)}"${b===cur?' selected':''}>${e(b)}</option>`).join('');
+    bss.map(b => `<option value="${e(b)}"${b===cur?' selected':''}>${e(b)}</option>`).join('');
 }
 
-/* ═════════════════════════════════════════════════════════
-   TOAST
-═════════════════════════════════════════════════════════ */
-let toastTimer = null;
-function showToast(msg, type = 'ok') {
-  const toast = document.getElementById('toast');
-  document.getElementById('toast-msg').textContent = msg;
-  toast.style.borderLeftColor = type === 'err'
-    ? 'var(--crimson-bright)' : type === 'notif'
-    ? 'var(--purple-bright)' : 'var(--gold)';
-  toast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 3800);
+let toastT = null;
+function showToast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-txt').textContent = msg;
+  el.style.borderLeftColor = type==='err'?'var(--crimson-bright)':type==='notif'?'var(--purple-bright)':'var(--gold)';
+  el.classList.add('show'); clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 3800);
 }
 
-/* ═════════════════════════════════════════════════════════
-   UTILS
-═════════════════════════════════════════════════════════ */
-function e(str) {
-  return String(str||'')
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function e(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function relTime(ts) {
-  const diff = Math.floor((Date.now() - ts) / 1000);
-  if (diff < 10)   return 'przed chwilą';
-  if (diff < 60)   return `${diff} sek. temu`;
-  if (diff < 3600) return `${Math.floor(diff/60)} min. temu`;
-  if (diff < 86400)return `${Math.floor(diff/3600)} godz. temu`;
-  return new Date(ts).toLocaleDateString('pl-PL', {day:'2-digit',month:'2-digit',year:'numeric'});
+  const d = Math.floor((Date.now()-ts)/1000);
+  if (d<10)    return 'przed chwilą';
+  if (d<60)    return d+' sek. temu';
+  if (d<3600)  return Math.floor(d/60)+' min. temu';
+  if (d<86400) return Math.floor(d/3600)+' godz. temu';
+  return new Date(ts).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'});
 }
 
-/* ═════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════
    INIT
-═════════════════════════════════════════════════════════ */
+══════════════════════════════════════════════ */
 checkNick();
 </script>
 </body>
